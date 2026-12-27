@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense tracker</title>
+  <link rel="stylesheet" href="{% static 'expenses/style.css' %}">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Expense tracker</h1>
+    <p>{% if selected %}{{ selected }}{% else %}Total{% endif %} spent <strong>₹{{ total }}</strong></p>
+  </header>
+
+  <form method="post" class="entry">
+    {% csrf_token %}
+    <h2>{% if editing %}Edit expense{% else %}Add expense{% endif %}</h2>
+    {{ form.as_p }}
+    <button type="submit">{% if editing %}Save changes{% else %}Add expense{% endif %}</button>
+    {% if editing %}<a href="{% url 'home' %}">Cancel</a>{% endif %}
+  </form>
+
+  <form method="get">
+    <label for="filter">Show</label>
+    <select name="category" id="filter">
+      <option value="">All categories</option>
+      {% for value, label in categories %}
+        <option value="{{ value }}" {% if value == selected %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <div class="scroll">
+    <table>
+      <tr><th>Date</th><th>Title</th><th>Category</th><th class="num">Amount</th><th>Actions</th></tr>
+      {% for e in expenses %}
+      <tr>
+        <td>{{ e.date|date:"d M Y" }}</td>
+        <td>{{ e.title }}</td>
+        <td>{{ e.category }}</td>
+        <td class="num">₹{{ e.amount }}</td>
+        <td>
+          <a href="{% url 'edit' e.pk %}">Edit</a>
+          <form method="post" action="{% url 'delete' e.pk %}" class="delete">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No expenses here yet. Add one above.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</main>
+<script src="{% static 'expenses/script.js' %}"></script>
+</body>
+</html>
